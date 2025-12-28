@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather & Facts</title>
+    <link rel="icon" href="https://i.pinimg.com/736x/5d/a3/70/5da370b922c155c47c78bd15c15bcf1a.jpg">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <style>
+        /* Твой стиль из примера */
+        html, body {
+            margin: 0;
+            font-family: "Arial Black", serif;
+            min-height: 100vh;
+        }
+        .bg {
+            background: url("https://wallpapers.com/images/high/light-blue-aesthetic-laptop-mnwn8gxtuvl2yhqz.webp") no-repeat center;
+            background-size: cover;
+            filter: blur(8px);
+            z-index: -1;
+            position: fixed;
+            width: 110vw; height: 110vh;
+            top: -5%; left: -5%;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgb(68, 127, 152);
+            color: white;
+        }
+        .bbox {
+            background: linear-gradient(to bottom, rgba(214, 235, 243, 0.85), rgba(185, 219, 225, 0.85));
+            backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            margin: 10px auto;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 35px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        .content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: calc(100vh - 80px);
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-custom {
+            border: none;
+            width: 100%;
+            border-radius: 30px;
+            padding: 12px;
+            background: rgb(38, 155, 182, 0.6);
+            color: white;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-custom:hover {
+            background: rgb(38, 155, 182);
+            transform: scale(1.03);
+        }
+        .weather-info b { color: rgb(68, 127, 152); }
+        .fact-box { font-style: italic; font-size: 0.9em; margin-top: 15px; opacity: 0.9; }
+        @media (max-width: 480px) {
+            .header p { font-size: 1rem; }
+            .bbox h3 { font-size: 1.4rem; }
+            #cityName { font-size: 1.6rem; }
+            .weather-info p { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="header">
+    <p class="m-0">WEATHER HUB</p>
+    <span>Aizada Project</span>
+</div>
+
+<div class="content container">
+    <div class="bbox shadow">
+        <h3 class="mb-4">🌤 Search Climate</h3>
+        <input id="city" class="form-control rounded-pill mb-2 text-center" placeholder="Enter city name...">
+        <button class="btn-custom" onclick="loadAll()">Get Weather & Fact</button>
+    </div>
+
+    <div id="resultBox" class="bbox shadow" style="display: none;">
+        <h2 id="cityName">City</h2>
+        <hr>
+        <div class="row weather-info">
+            <div class="col-6">
+                <p><b>Temp:</b> <span id="temp">--</span>°C</p>
+                <p><b>Feels:</b> <span id="feels">--</span>°C</p>
+            </div>
+            <div class="col-6">
+                <p><b>Wind:</b> <span id="wind">--</span> m/s</p>
+                <p><b>State:</b> <span id="desc">--</span></p>
+            </div>
+        </div>
+
+        <div class="fact-box border-top pt-3">
+            <h5 class="mantra">Useless Fact:</h5>
+            <p id="factText">Loading amazing fact...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadAll() {
+        const city = document.getElementById("city").value;
+        if(!city) return alert("Write a city!");
+
+        try {
+            const wRes = await fetch(`http://localhost:3000/weather?city=${city}`);
+            const wData = await wRes.json();
+
+            if(wData.error) {
+                alert("City not found!");
+                return;
+            }
+
+            const fRes = await fetch(`http://localhost:3000/fact`);
+            const fData = await fRes.json();
+
+            document.getElementById("resultBox").style.display = "block";
+            document.getElementById("cityName").innerText = `${wData.city_name}, ${wData.country}`;
+            document.getElementById("temp").innerText = wData.temperature;
+            document.getElementById("feels").innerText = wData.feels_like;
+            document.getElementById("wind").innerText = wData.wind_speed;
+            document.getElementById("desc").innerText = wData.description;
+            document.getElementById("factText").innerText = fData.fact;
+
+        } catch (err) {
+            console.error(err);
+            alert("Server is down :(");
+        }
+    }
+</script>
+</body>
+</html>
